@@ -1,0 +1,308 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Ôn tập KTCT Mác - Lênin (Chương 1 - 4)</title>
+  <style>
+    body { font-family: Arial, sans-serif; max-width: 720px; margin: 20px auto; padding: 0 15px; line-height: 1.5; }
+    .top-bar { display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #ccc; padding-bottom: 10px; margin-bottom: 15px; flex-wrap: wrap; gap: 8px; }
+    select, button { padding: 8px 12px; font-size: 14px; cursor: pointer; }
+    .question-box { border: 1px solid #ccc; padding: 15px; border-radius: 4px; margin-bottom: 15px; }
+    .chapter-tag { font-size: 12px; color: #555; margin-bottom: 6px; font-weight: bold; }
+    .q-text { font-size: 17px; font-weight: bold; margin-bottom: 15px; }
+    .opt-btn { display: block; width: 100%; text-align: left; padding: 12px; margin-bottom: 8px; border: 1px solid #999; background: #fff; font-size: 15px; border-radius: 4px; }
+    .opt-btn:hover:not(:disabled) { background: #f2f2f2; }
+    .opt-btn.correct { background: #d4edda; border-color: #28a745; font-weight: bold; }
+    .opt-btn.wrong { background: #f8d7da; border-color: #dc3545; }
+    .nav-bar { display: flex; justify-content: space-between; gap: 10px; }
+    .nav-bar button { flex: 1; padding: 10px; }
+  </style>
+</head>
+<body>
+
+<div class="top-bar">
+  <select id="chapterFilter" onchange="resetQuiz()">
+    <option value="all">Tất cả (Chương 1 - 4)</option>
+    <option value="1">Chương 1</option>
+    <option value="2">Chương 2</option>
+    <option value="3">Chương 3</option>
+    <option value="4">Chương 4</option>
+  </select>
+  <span id="counter">Câu 1 / 1</span>
+  <button onclick="resetQuiz()">Làm mới & Trộn câu hỏi</button>
+</div>
+
+<div class="question-box">
+  <div class="chapter-tag" id="chapTag"></div>
+  <div class="q-text" id="qText"></div>
+  <div id="options"></div>
+</div>
+
+<div class="nav-bar">
+  <button onclick="prevQ()">&lt; Câu trước</button>
+  <button onclick="nextQ()">Câu tiếp theo &gt;</button>
+</div>
+
+<script>
+const questions = [
+  // ================= CHƯƠNG 1 =================
+  { c: 1, q: "Ai là người phát triển lý luận kinh tế chính trị trong giai đoạn cuối thế kỷ XIX – đầu thế kỷ XX?[cite: 1]", o: ["François Quesnay", "V.I. Lênin", "A. Montchrétien", "Thomas Mun"], a: 1 },
+  { c: 1, q: "Kinh tế chính trị Mác – Lênin là kết quả kế thừa trực tiếp lý luận từ trường phái nào?[cite: 9]", o: ["Kinh tế chính trị cổ điển Anh", "Kinh tế học hành vi", "Chủ nghĩa trọng thương", "Chủ nghĩa trọng nông"], a: 0 },
+  { c: 1, q: "Ai là người sáng lập ra lý luận kinh tế chính trị Mác – Lênin?[cite: 9]", o: ["C. Mác và Ph. Ăngghen", "V.I. Lênin", "A. Smith", "D. Ricardo"], a: 0 },
+  { c: 1, q: "Những lý luận nền tảng về kinh tế thị trường được xây dựng bởi:[cite: 10]", o: ["Chủ nghĩa trọng thương", "Kinh tế chính trị Mác - Lênin", "Chủ nghĩa trọng nông", "Kinh tế chính trị tư sản cổ điển Anh"], a: 3 },
+  { c: 1, q: "Đối tượng nghiên cứu của Kinh tế chính trị Mác – Lênin là:[cite: 10]", o: ["Giá cả và tiền tệ", "Hoạt động doanh nghiệp", "Quy luật cung – cầu trong thị trường", "Quan hệ xã hội của sản xuất và trao đổi"], a: 3 },
+  { c: 1, q: "Học thuyết Kinh tế chính trị tư sản cổ điển Anh được mở đầu bằng các quan điểm lý luận của ai?[cite: 12]", o: ["David Ricardo", "Thomas Mun", "Adam Smith", "William Petty"], a: 3 },
+  { c: 1, q: "Thuật ngữ \"kinh tế chính trị\" xuất hiện lần đầu vào năm nào?[cite: 13]", o: ["1715", "1815", "1615", "1515"], a: 2 },
+  { c: 1, q: "Chủ nghĩa trọng nông cho rằng lĩnh vực nào tạo ra giá trị mới?[cite: 13]", o: ["Công nghiệp", "Tài chính", "Thương nghiệp", "Nông nghiệp"], a: 3 },
+  { c: 1, q: "Kinh tế chính trị theo nghĩa hẹp nghiên cứu điều gì?[cite: 13]", o: ["Hệ thống chính trị", "Các hoạt động tiêu dùng", "Quan hệ sản xuất và trao đổi trong một phương thức sản xuất nhất định", "Quy luật thị trường"], a: 2 },
+  { c: 1, q: "Trọng tâm nghiên cứu của Chủ nghĩa trọng thương là lĩnh vực nào?[cite: 14]", o: ["Nông nghiệp", "Tài chính", "Công nghiệp", "Lưu thông – thương nghiệp"], a: 3 },
+  { c: 1, q: "Quy luật kinh tế là gì?[cite: 26]", o: ["Quy định của Nhà nước", "Mối liên hệ khách quan, lặp đi lặp lại của các hiện tượng và quá trình kinh tế", "Thể chế kinh tế", "Chính sách kinh tế"], a: 1 },
+  { c: 1, q: "Chức năng thực tiễn của kinh tế chính trị Mác – Lênin là:[cite: 27]", o: ["Vận dụng quy luật kinh tế vào phát triển kinh tế - xã hội", "Phân tích văn hóa tiêu dùng", "Xây dựng chiến lược marketing", "Tăng giá trị xuất khẩu"], a: 0 },
+  { c: 1, q: "Chức năng tư tưởng của kinh tế chính trị Mác - Lênin là:[cite: 29]", o: ["Xây dựng lý tưởng khoa học nhằm xây dựng chế độ xã hội tốt đẹp, hướng tới giải phóng con người, xóa bỏ áp bức, bất công.", "Định hướng tư tưởng cho các tổ chức kinh tế", "Vận dụng quy luật kinh tế vào phát triển kinh tế - xã hội", "Tuyên truyền các chính sách kinh tế của Nhà nước"], a: 0 },
+  { c: 1, q: "Mục đích nghiên cứu cao nhất của kinh tế chính trị Mác – Lênin là gì?[cite: 29]", o: ["Thúc đẩy tiêu dùng", "Tăng trưởng kinh tế nhanh", "Tăng hiệu quả của chính sách tài khóa", "Phát hiện ra các quy luật chi phối quan hệ giữa người với người trong sản xuất và trao đổi"], a: 3 },
+  { c: 1, q: "Chức năng nhận thức của kinh tế chính trị Mác – Lênin là gì?[cite: 30]", o: ["Hiểu bản chất và quy luật của các quan hệ kinh tế", "Tổ chức bộ máy sản xuất kinh doanh", "Thúc đẩy đầu tư", "Tạo ra của cải vật chất"], a: 0 },
+
+  // ================= CHƯƠNG 2 =================
+  { c: 2, q: "Chức năng thước đo giá trị của tiền tệ có nghĩa là?[cite: 1]", o: ["Tiền dùng để mua hàng hoặc trả nợ", "Tiền được rút khỏi quá trình lưu thông và được cất giữ nhằm cất trữ của cải", "Tiền dùng làm trung gian trong trao đổi hàng hóa", "Tiền dùng để đo lường giá trị của các hàng hóa khác"], a: 3 },
+  { c: 2, q: "Để khắc phục các khuyết tật của kinh tế thị trường Nhà nước cần:[cite: 2]", o: ["Hạn chế hoạt động kinh doanh của khu vực tư nhân trong lĩnh vực ngân hàng", "Thực hiện sản xuất và cung ứng tất cả các hàng hóa công cộng", "Xây dựng hệ thống pháp luật, chính sách và cơ chế phù hợp để điều tiết thị trường", "Quy định giá trần và giá sàn cho tất cả các hàng hóa – dịch vụ"], a: 2 },
+  { c: 2, q: "Giá trị thương hiệu quốc gia của Việt Nam năm 2024 xếp thứ bao nhiêu trong số 193 quốc gia được đánh giá?[cite: 2]", o: ["32", "30", "33", "31"], a: 0 },
+  { c: 2, q: "Các quốc gia có dịch vụ chiếm tỷ trọng lớn trong GDP thường thuộc nhóm nào?[cite: 2]", o: ["Nhóm các quốc gia phát triển", "Nhóm các quốc gia công nghiệp mới", "Nhóm các quốc gia có trình độ phát triển kinh tế khá", "Nhóm các quốc gia có trình độ phát triển kinh tế thấp"], a: 0 },
+  { c: 2, q: "Mệnh giá 1 cổ phiếu trên thị trường chứng khoán Việt Nam hiện nay là:[cite: 2]", o: ["20.000 đồng", "25.000 đồng", "15.000 đồng", "10.000 đồng"], a: 3 },
+  { c: 2, q: "Chức năng phương tiện lưu thông của tiền tệ có nghĩa là?[cite: 4]", o: ["Tiền dùng làm phương tiện thúc đẩy lưu thông hàng hóa", "Tiền dùng để mua hàng hoặc trả nợ", "Tiền dùng để đo lường giá trị của các hàng hóa khác", "Tiền được rút khỏi quá trình lưu thông và được cất giữ nhằm cất trữ của cải"], a: 0 },
+  { c: 2, q: "Quy luật giá trị yêu cầu việc sản xuất và trao đổi hàng hóa phải được tiến hành dựa trên:[cite: 4]", o: ["Hao phí lao động xã hội", "Các quy định của nhà nước về đấu thầu", "Các quy định của nhà nước về đấu giá", "Hao phí lao động cá biệt"], a: 0 },
+  { c: 2, q: "Ở Việt Nam, giá trị đất đai trong mua bán bất động sản là:[cite: 4]", o: ["Giá trị quyền sở hữu đất", "Giá trị lợi thế thương mại", "Giá trị quyền sử dụng đất", "Giá trị tiền thuê đất hàng năm"], a: 2 },
+  { c: 2, q: "Ưu thế của nền kinh tế thị trường là?[cite: 5]", o: ["Luôn đảm bảo công bằng xã hội tuyệt đối", "Loại trừ nguy cơ khủng hoảng kinh tế", "Tạo động lực cho sự sáng tạo của các chủ thể kinh tế", "Loại trừ được cạnh tranh không lành mạnh"], a: 2 },
+  { c: 2, q: "Dịch vụ không có đặc điểm nào?[cite: 6]", o: ["Không thể cất trữ", "Việc sản xuất và tiêu dùng được diễn ra đồng thời", "Tính đồng nhất", "Tính vô hình"], a: 2 },
+  { c: 2, q: "Chức năng phương tiện cất trữ của tiền tệ có nghĩa là?[cite: 6]", o: ["Tiền dùng để mua hàng hoặc trả nợ", "Tiền dùng để đo lường giá trị của các hàng hóa khác", "Tiền dùng làm phương tiện thúc đẩy lưu thông hàng hóa", "Tiền được rút khỏi quá trình lưu thông và được cất giữ nhằm cất trữ của cải"], a: 3 },
+  { c: 2, q: "Các loại thị trường cơ bản ở Việt Nam phân theo đối tượng trao đổi gồm:[cite: 6]", o: ["Thị trường hàng hoá và dịch vụ; Thị trường lao động; Thị trường công nghệ; thị trường yếu tố sản xuất", "Thị trường hàng hoá tiêu dùng thông thường; thị trường công nghệ; Thị trường hàng hoá sức lao động; thị trường bất động sản", "Thị trường vốn; thị trường công nghệ; Thị trường hàng hoá sức lao động; thị trường bất động sản", "Thị trường hàng hoá tiêu dùng thông thường; Thị trường vốn; thị trường công nghệ; thị trường bất động sản"], a: 0 },
+  { c: 2, q: "Loại chứng khoán nào sau đây không có thời điểm đáo hạn?[cite: 6]", o: ["Trái phiếu", "Cổ phiếu", "Chứng quyền", "Hợp đồng tương lai"], a: 1 },
+  { c: 2, q: "Một trong những khuyết tật của kinh tế thị trường là?[cite: 7]", o: ["Thiếu hụt hàng hóa công cộng", "Tối ưu hóa phân bổ nguồn lực", "Hạn chế đổi mới sáng tạo", "Tự do hóa thương mại và đầu tư"], a: 0 },
+  { c: 2, q: "Cơ chế thị trường hoạt động dựa trên nguyên tắc nào sau đây?[cite: 7]", o: ["Kế hoạch hóa tập trung", "Phân phối thu nhập công bằng", "Các doanh nghiệp nhà nước chiếm thị phần khống chế trong tất cả các ngành", "Tự do cạnh tranh, giá cả do thị trường quyết định"], a: 3 },
+  { c: 2, q: "Yếu tố nào sau đây là cốt lõi trong xây dựng giá trị của một thương hiệu?[cite: 8]", o: ["Quảng cáo, tiếp thị", "Quy mô kinh doanh", "Chất lượng của sản phẩm/dịch vụ", "Bao bì, hình thức của sản phẩm/dịch vụ"], a: 2 },
+  { c: 2, q: "Chức năng phương tiện thanh toán của tiền có nghĩa là?[cite: 8]", o: ["Tiền dùng để đo lường giá trị của các hàng hóa khác", "Tiền dùng để mua hàng hoặc trả nợ", "Tiền dùng làm phương tiện thúc đẩy lưu thông hàng hóa", "Tiền được rút khỏi quá trình lưu thông và được cất giữ nhằm cất trữ của cải"], a: 1 },
+  { c: 2, q: "Khi đồng thời tăng năng suất lao động và cường độ lao động lên 2 lần thì ý nào sau đây là đúng?[cite: 9]", o: ["Tổng số hàng hóa tăng 2 lần, tổng lượng giá trị tăng 2 lần", "Tổng giá trị hàng hóa tăng 2 lần, giá trị 1 đơn vị hàng hóa không thay đổi", "Tổng giá trị hàng hóa tăng 2 lần, giá trị 1 đơn vị hàng hóa giảm 2 lần", "Tổng số hàng hóa tăng 4 lần, tổng lượng giá trị tăng 4 lần"], a: 2 },
+  { c: 2, q: "Hình thái giá trị ban đầu trong trao đổi hàng hóa là:[cite: 10]", o: ["Hình thái giá trị ngẫu nhiên", "Hình thái giá trị đầy đủ", "Hình thái tiền", "Hình thái giá trị chung"], a: 0 },
+  { c: 2, q: "Giá trị quyền sử dụng đất phụ thuộc chủ yếu vào?[cite: 10]", o: ["Quy định của nhà nước", "Mục đích sử dụng đất", "Độ màu mỡ của đất", "Vị trí của đất đai"], a: 3 },
+  { c: 2, q: "Căn cứ vào tính chất và cơ chế vận hành, thị trường phân thành:[cite: 11]", o: ["Thị trường tư liệu sản xuất, thị trường tư liệu tiêu dùng", "Thị trường tự do, thị trường có điều tiết, thị trường cạnh tranh hoàn hảo, thị trường cạnh tranh không hoàn hảo", "Thị trường theo các loại hàng hóa, dịch vụ khác nhau", "Thị trường trong nước, thị trường thế giới"], a: 1 },
+  { c: 2, q: "Mâu thuẫn cơ bản của sản xuất hàng hóa là mâu thuẫn giữa?[cite: 11]", o: ["Sản xuất và tiêu dùng", "Cung và cầu", "Lao động cụ thể và lao động trừu tượng", "Lao động giản đơn và lao động phức tạp"], a: 2 },
+  { c: 2, q: "Hàng hóa có hai thuộc tính là?[cite: 12]", o: ["Giá trị sử dụng và giá trị", "Giá trị và giá cả", "Giá cả và giá trị trao đổi", "Giá cả và công dụng"], a: 0 },
+  { c: 2, q: "Nền kinh tế hàng hóa hình thành và phát triển khi có các điều kiện nào?[cite: 12]", o: ["Phân công lao động xã hội và chế độ công hữu về tư liệu sản xuất", "Phân công lao động cá biệt và chế độ tư hữu về tư liệu sản xuất", "Phân công lao động xã hội và sự tách biệt về kinh tế giữa các chủ thể sản xuất", "Phân công lao động và hệ thống thể chế kinh tế"], a: 2 },
+  { c: 2, q: "Giá trị của hàng hóa là?[cite: 12]", o: ["Sự khan hiếm của hàng hóa trên thị trường", "Hao phí lao động xã hội của người sản xuất hàng hóa kết tinh trong hàng hóa", "Công dụng của hàng hóa có thể thỏa mãn nhu cầu nào đó của con người", "Giá cả hàng hóa"], a: 1 },
+  { c: 2, q: "Khi cường độ lao động tăng lên, tổng lượng giá trị tạo ra trong một đơn vị thời gian sẽ?[cite: 12]", o: ["Không thay đổi", "Giảm xuống", "Không thể xác định", "Tăng lên"], a: 3 },
+  { c: 2, q: "Lao động trừu tượng là gì?[cite: 13]", o: ["Sự hao phí sức lao động trong sản xuất công nghiệp", "Sự hao phí sức lao động nói chung của người sản xuất hàng hóa", "Lao động tạo ra giá trị sử dụng", "Sự hao phí sức lao động trong sản xuất nông nghiệp"], a: 1 },
+  { c: 2, q: "Lượng giá trị của hàng hóa được đo bằng?[cite: 14]", o: ["Thời gian lao động cá biệt", "Thời gian lao động của người làm việc hiệu quả nhất", "Tổng thời gian lao động", "Thời gian lao động xã hội cần thiết"], a: 3 },
+  { c: 2, q: "Nhân tố nào là cơ bản, lâu dài để tăng sản phẩm và hiệu quả kinh tế cho xã hội?[cite: 14]", o: ["Tăng số lượng lao động", "Tăng năng suất lao động", "Tăng cường độ lao động", "Tăng thời gian lao động"], a: 1 },
+  { c: 2, q: "Hàng hóa có hai thuộc tính do lao động của người sản xuất hàng hóa có tính hai mặt là:[cite: 15]", o: ["Lao động cụ thể và lao động trừu tượng", "Lao động tư nhân và lao động xã hội", "Lao động giản đơn và lao động phức tạp", "Lao động tay chân và lao động trí óc"], a: 0 },
+  { c: 2, q: "Hàng hóa là?[cite: 15]", o: ["Sản phẩm của lao động có thể thỏa mãn nhu cầu nào đó của con người thông qua trao đổi, mua bán", "Sản phẩm của lao động phục vụ nhu cầu sử dụng của người sản xuất", "Sản phẩm phục vụ tiêu dùng", "Sản phẩm phục vụ sản xuất"], a: 0 },
+  { c: 2, q: "Lao động giản đơn là loại lao động nào?[cite: 15]", o: ["Lao động trong công nghiệp", "Lao động trong nông nghiệp", "Không đòi hỏi quá trình đào tạo một cách có hệ thống, chuyên sâu cũng có thể thao tác được", "Phải trải qua quá trình đào tạo chuyên môn theo các tiêu chuẩn nghề nghiệp khác nhau"], a: 2 },
+  { c: 2, q: "Giá trị sử dụng của hàng hóa thể hiện ở?[cite: 15]", o: ["Tổng cầu của hàng hóa trên thị trường", "Công dụng của hàng hóa có thể thỏa mãn nhu cầu nào đó của con người", "Giá cả của hàng hóa", "Hao phí lao động xã hội của người sản xuất hàng hóa kết tinh trong hàng hóa"], a: 1 },
+  { c: 2, q: "Lao động phức tạp là loại lao động nào?[cite: 17]", o: ["Lao động trong công nghiệp", "Không đòi hỏi quá trình đào tạo một cách có hệ thống, chuyên sâu cũng có thể thao tác được", "Lao động trong nông nghiệp", "Phải trải qua quá trình đào tạo chuyên môn theo các tiêu chuẩn nghề nghiệp khác nhau"], a: 3 },
+  { c: 2, q: "Giá trị hàng hóa được quyết định bởi?[cite: 17]", o: ["Công dụng của hàng hóa", "Quan hệ cung – cầu về hàng hóa", "Lao động xã hội của người sản xuất hàng hóa", "Quan hệ cạnh tranh trên thị trường hàng hóa"], a: 2 },
+  { c: 2, q: "Khi năng suất lao động xã hội tăng lên, lượng giá trị của một đơn vị hàng hóa sẽ?[cite: 19]", o: ["Không thay đổi", "Giảm xuống", "Tăng lên", "Tùy thuộc vào năng lực quản lý"], a: 1 },
+  { c: 2, q: "Lao động cụ thể phản ánh:[cite: 20]", o: ["Chính sách lao động – việc làm của nhà nước", "Tính chất xã hội của lao động sản xuất hàng hóa", "Tính chất tư nhân của lao động sản xuất hàng hóa", "Quan hệ cung – cầu trên thị trường lao động"], a: 2 },
+  { c: 2, q: "Khi cường độ lao động tăng lên, lượng giá trị của một đơn vị hàng hóa sẽ?[cite: 20]", o: ["Tăng lên", "Tùy thuộc vào năng suất lao động", "Giảm xuống", "Không thay đổi"], a: 3 },
+  { c: 2, q: "Theo C. Mác, sản xuất hàng hóa là?[cite: 21]", o: ["Sản xuất để tích trữ", "Sản xuất để sử dụng", "Sản xuất để trao đổi, mua bán", "Sản xuất để tiêu dùng cá nhân"], a: 2 },
+  { c: 2, q: "Khi tăng năng suất lao động và cường độ lao động sẽ làm cho giá cả hàng hóa:[cite: 21]", o: ["Tăng lên", "Có thể tăng lên hoặc giảm xuống", "Không thay đổi", "Giảm xuống"], a: 3 },
+  { c: 2, q: "Theo quy luật lưu thông tiền tệ, lượng tiền giấy được phát hành và đưa vào lưu thông phải căn cứ vào:[cite: 21]", o: ["Lượng tiền cần thiết cho lưu thông trong một thời kỳ nhất định", "Chính sách tiền lương", "Tổng chi ngân sách nhà nước trong một năm", "Chính sách đầu tư công"], a: 0 },
+  { c: 2, q: "Khi một ngành có giá cả hàng hóa tăng và cao hơn giá trị sẽ dẫn đến hiện tượng:[cite: 22]", o: ["Các doanh nghiệp có xu hướng liên kết để tạo ra quyền lực độc quyền", "Các doanh nghiệp giảm chi tiêu cho thay đổi công nghệ", "Các doanh nghiệp ồ ạt rút lui khỏi ngành", "Các doanh nghiệp mới gia nhập vào ngành tăng"], a: 3 },
+  { c: 2, q: "Khi giá cả hàng hóa tăng, lượng cung sẽ có xu hướng:[cite: 22]", o: ["Không thay đổi", "Tăng hoặc giảm tùy thuộc vào loại hàng hóa", "Tăng", "Giảm"], a: 2 },
+  { c: 2, q: "Vai trò của cạnh tranh trong nền kinh tế thị trường là:[cite: 23]", o: ["Phân hóa xã hội", "Đảm bảo giá cả thị trường ổn định", "Thúc đẩy nâng cao hiệu quả sản xuất kinh doanh, phát triển lực lượng sản xuất", "Tạo ra tình trạng khan hiếm hàng hóa, dịch vụ"], a: 2 },
+  { c: 2, q: "Theo yêu cầu của Quy luật giá trị, người sản xuất phải:[cite: 23]", o: ["Tăng giá trị cá biệt luôn lớn hơn hoặc bằng giá trị thị trường của hàng hóa", "Giảm số lượng lao động tri thức, tăng số lượng lao động giản đơn", "Giảm giá trị cá biệt xuống nhỏ hơn hoặc bằng giá trị thị trường của hàng hóa", "Giảm sản lượng nhằm tác động lên tổng cung hàng hóa trên thị trường"], a: 2 },
+  { c: 2, q: "Vai trò nào sau đây của nhà nước trong nền kinh tế thị trường là quan trọng nhất?[cite: 23]", o: ["Cung cấp hàng hóa và dịch vụ công cộng", "Tạo ra lợi nhuận tối đa cho các doanh nghiệp nhà nước", "Điều tiết thị trường, khắc phục các khuyết tật của kinh tế thị trường và đảm bảo công bằng xã hội", "Quản lý giá cả"], a: 2 },
+  { c: 2, q: "Mục tiêu cơ bản của người sản xuất trong nền kinh tế thị trường là?[cite: 24]", o: ["Tối đa hóa lợi nhuận", "Tối đa hóa tỷ suất lợi nhuận", "Tăng khả năng cạnh tranh", "Tối đa hóa doanh thu"], a: 0 },
+  { c: 2, q: "Kết quả của cạnh tranh nội bộ ngành là gì?[cite: 24]", o: ["Kìm hãm sự phát triển của khoa học công nghệ", "Hình thành các tổ chức độc quyền", "Hình thành giá trị thị trường của từng loại hàng hóa", "Thiết lập mặt bằng giá cả thị trường cao hơn"], a: 2 },
+  { c: 2, q: "Tư bản giả là gì?[cite: 24]", o: ["Tư bản được sử dụng trong hoạt động kinh doanh phi sản xuất", "Các loại chứng khoán (cổ phiếu, trái phiếu, ...)", "Tư bản không có giá trị thật", "Tư bản được tạo ra từ lừa đảo"], a: 1 },
+  { c: 2, q: "Vai trò cơ bản của các chủ thể trung gian trong thị trường là?[cite: 24]", o: ["Môi giới trên thị trường tài chính", "Làm cầu nối xúc tiến đầu tư trực tiếp nước ngoài", "Thực hiện chuyển giao công nghệ", "Làm cầu nối giữa các chủ thể sản xuất, tiêu dùng hàng hóa - dịch vụ trên thị trường"], a: 3 },
+  { c: 2, q: "Yếu tố quyết định nhất đến giá cả hàng hóa là:[cite: 24]", o: ["Sự thay đổi giá trị tiền tệ", "Giá trị sử dụng của hàng hóa", "Giá trị của hàng hóa", "Quan hệ cung - cầu về hàng hóa"], a: 2 },
+  { c: 2, q: "Cạnh tranh trong nền kinh tế thị trường là gì?[cite: 25]", o: ["Một tổ chức kinh tế có thể kiểm soát giá cả và sản lượng của một loại hàng hóa", "Việc sáp nhập – hợp nhất giữa các doanh nghiệp", "Sự ganh đua giữa các chủ thể kinh tế nhằm thu được lợi ích tối đa", "Sự kiểm soát của nhà nước đối với hoạt động sản xuất kinh doanh"], a: 2 },
+  { c: 2, q: "Trái phiếu là gì?[cite: 25]", o: ["Giấy tờ xác nhận một khoản vay nợ của công ty hoặc chính phủ, cam kết trả lãi cố định", "Giấy tờ xác nhận một tài sản bảo đảm của công ty", "Giấy tờ xác nhận quyền sở hữu một phần tư bản của công ty", "Hợp đồng mua bán tài sản"], a: 0 },
+  { c: 2, q: "Quy luật lưu thông tiền tệ là quy luật kinh tế quy định:[cite: 25]", o: ["Lãi suất trái phiếu chính phủ", "Tỷ giá hối đoái giữa đồng tiền nội tệ với các loại ngoại tệ", "Tổng chi ngân sách nhà nước trong một năm", "Lượng tiền cần thiết cho lưu thông hàng hóa trong một thời kỳ nhất định"], a: 3 },
+  { c: 2, q: "Chính sách tiền tệ nới lỏng nhằm kích thích tăng trưởng kinh tế và giảm tỷ lệ thất nghiệp thông qua:[cite: 26]", o: ["Giảm Cung tiền", "Giảm chi tiêu của chính phủ", "Tăng Cung tiền", "Tăng đầu tư công"], a: 2 },
+  { c: 2, q: "Nếu lượng tiền phát hành vượt quá lượng tiền cần thiết cho lưu thông sẽ dẫn đến hiện tượng:[cite: 27]", o: ["Lạm phát", "Giá cả ổn định", "Tăng trưởng kinh tế bền vững", "Giảm phát"], a: 0 },
+  { c: 2, q: "Thị trường chứng khoán là nơi diễn ra hoạt động gì?[cite: 28]", o: ["Mua bán hàng hóa tiêu dùng", "Mua bán bất động sản", "Mua bán, trao đổi các giấy tờ có giá (cổ phiếu, trái phiếu, ...)", "Mua bán ngoại tệ"], a: 2 },
+  { c: 2, q: "Cổ phiếu là gì?[cite: 28]", o: ["Giấy tờ mua bán hàng hóa", "Giấy tờ xác nhận quyền sở hữu một phần tư bản của công ty và quyền hưởng cổ tức", "Giấy tờ xác nhận một khoản vay nợ của công ty", "Chứng chỉ vay nợ của công ty"], a: 1 },
+  { c: 2, q: "Khi trên thị trường cầu lớn hơn cung, giá cả hàng hóa sẽ có xu hướng?[cite: 29]", o: ["Ổn định", "Giảm", "Tăng hoặc giảm tùy thuộc vào loại hàng hóa", "Tăng"], a: 3 },
+  { c: 2, q: "Vai trò định hướng sản xuất của người tiêu dùng được thể hiện thông qua?[cite: 30]", o: ["Việc họ kiểm soát giá cả thị trường", "Việc họ tham gia vào các chính sách của nhà nước", "Sự lựa chọn và quyết định mua hàng của họ", "Việc họ sản xuất ra sản phẩm mới"], a: 2 },
+  { c: 2, q: "Khái niệm “Cung” trong nền kinh tế thị trường được hiểu là:[cite: 30]", o: ["Người cung cấp hàng hóa, dịch vụ", "Người mua hàng hóa, dịch vụ", "Số lượng hàng hóa, dịch vụ mà người sản xuất sẵn sàng và có khả năng cung cấp ra thị trường tại các mức giá khác nhau trong một khoảng thời gian nhất định", "Tổng sản phẩm quốc nội"], a: 2 },
+  { c: 2, q: "Chính sách tài khóa có thể tác động đến tăng trưởng kinh tế thông qua:[cite: 30]", o: ["Thay đổi lãi suất", "Kiểm soát lạm phát", "Điều chỉnh thuế và chi tiêu chính phủ", "Thu hút đầu tư nước ngoài"], a: 2 },
+  { c: 2, q: "Khi Lượng cầu về hàng hóa tăng, giá cả hàng hóa sẽ có xu hướng:[cite: 31]", o: ["Tăng hoặc giảm tùy thuộc vào loại hàng hóa", "Giảm", "Tăng", "Không thay đổi"], a: 2 },
+  { c: 2, q: "Công ty cổ phần là hình thức tổ chức kinh doanh nào?[cite: 31]", o: ["Công ty trách nhiệm hữu hạn hai thành viên trở lên", "Công ty tư nhân", "Công ty hợp danh", "Công ty mà tư bản của nó được chia thành nhiều phần bằng nhau gọi là cổ phần"], a: 3 },
+  { c: 2, q: "Chính sách kinh tế nào sau đây không phải là sự vận dụng quy luật cung cầu trong kích thích tăng trưởng kinh tế:[cite: 31]", o: ["Chính sách kích cầu", "Chính sách tiền tệ nới lỏng", "Chính sách tăng cường đầu tư công", "Chính sách tiền tệ thắt chặt"], a: 3 },
+
+  // DÁN TIẾP PHẦN 2 (CHƯƠNG 3) VÀ PHẦN 3 (CHƯƠNG 4) VÀO DƯỚI DÒNG NÀY
+  // ================= CHƯƠNG 3 =================
+  { c: 3, q: "Thời gian sản xuất là?[cite: 1]", o: ["Thời gian mà tư bản nằm trong giai đoạn sản xuất", "Thời gian lao động để tạo ra sản phẩm", "Thời gian tiêu thụ sản phẩm", "Thời gian luân chuyển vốn"], a: 0 },
+  { c: 3, q: "Hao mòn vô hình của tư bản cố định là do?[cite: 1]", o: ["Cường độ sử dụng quá cao", "Sự tiến bộ của khoa học công nghệ làm cho tư bản cố định cũ bị mất giá", "Người sử dụng không thực hiện bảo dưỡng định kỳ theo yêu cầu của nhà sản xuất", "Quan hệ cung - cầu về tài sản trên thị trường"], a: 1 },
+  { c: 3, q: "Tư bản thương nghiệp có chức năng gì?[cite: 2]", o: ["Thúc đẩy phát triển hệ thống hạ tầng giao thông vận tải và thị trường tài chính", "Biến hàng hóa thành tiền và tiền thành hàng hóa, thúc đẩy lưu thông hàng hóa", "Cho vay vốn", "Trực tiếp sản xuất ra hàng hóa"], a: 1 },
+  { c: 3, q: "Cấu tạo hữu cơ của tư bản (c/v) là gì?[cite: 3]", o: ["Tỷ lệ giữa giá trị thặng dư và tư bản khả biến", "Tỷ lệ giữa giá trị tư bản bất biến và giá trị tư bản khả biến", "Tỷ lệ giữa tư bản cố định và tư bản lưu động", "Tỷ lệ giữa tư liệu sản xuất và sức lao động"], a: 1 },
+  { c: 3, q: "Khi tốc độ chu chuyển của tư bản tăng lên, điều gì sẽ xảy ra?[cite: 4]", o: ["Giá trị của tư bản bất biến tăng", "Khối lượng giá trị thặng dư tạo ra trong một thời kỳ tăng", "Giá trị của tư bản khả biến giảm", "Khối lượng giá trị thặng dư tạo ra trong một thời kỳ giảm"], a: 1 },
+  { c: 3, q: "Tư bản cố định là bộ phận tư bản bất biến mà giá trị của nó?[cite: 4]", o: ["Không chuyển vào sản phẩm", "Biến đổi theo từng chu kỳ sản xuất", "Chuyển từng phần vào giá trị sản phẩm theo mức độ hao mòn", "Chuyển toàn bộ vào giá trị sản phẩm trong một chu kỳ sản xuất"], a: 2 },
+  { c: 3, q: "Chọn ý đúng về mối quan hệ giữa tỷ suất lợi nhuận (p') và tỷ suất giá trị thặng dư (m'):[cite: 4]", o: ["p' lớn hơn m'", "p' phản ánh trực tiếp trình độ bóc lột của nhà tư bản", "p' nhỏ hơn m'", "m' chỉ ra nơi đầu tư có lợi cho nhà tư bản"], a: 2 },
+  { c: 3, q: "Lợi nhuận bình quân là?[cite: 4, 5]", o: ["Lợi nhuận mà mọi doanh nghiệp đều có thể đạt được khi đầu tư tư bản vào các ngành", "Số lợi nhuận bằng nhau của những tư bản như nhau đầu tư vào những ngành khác nhau", "Lợi nhuận bình quân giữa nông nghiệp, công nghiệp, lâm nghiệp, thương mại", "Số lợi nhuận bằng nhau của những tư bản như nhau đầu tư vào cùng một ngành"], a: 1 },
+  { c: 3, q: "Chọn ý không đúng về mối quan hệ giữa lợi nhuận và giá trị thặng dư:[cite: 5]", o: ["Lợi nhuận là hình thức biểu hiện biến tướng của giá trị thặng dư", "Giá trị thặng dư được hình thành trong sản xuất, còn lợi nhuận thể hiện trên thị trường", "Lợi nhuận và giá trị thặng dư xét về lượng bằng nhau trong mọi trường hợp", "Bản chất của lợi nhuận là giá trị thặng dư được “che giấu”"], a: 2 },
+  { c: 3, q: "Lợi nhuận thương nghiệp là gì?[cite: 5]", o: ["Phần giá trị thặng dư mà nhà tư bản công nghiệp nhượng lại cho nhà tư bản thương nghiệp", "Phần chênh lệch giữa giá mua và giá bán của nhà tư bản thương nghiệp", "Lợi nhuận từ sản xuất", "Lợi nhuận từ hoạt động đầu tư tài chính của doanh nghiệp"], a: 0 },
+  { c: 3, q: "Cấu tạo hữu cơ của tư bản tăng lên phản ánh?[cite: 6]", o: ["Tư bản khả biến tăng nhanh hơn tư bản bất biến", "Năng suất lao động giảm", "Tư bản bất biến tăng nhanh hơn tư bản khả biến", "Tư bản bất biến giảm"], a: 2 },
+  { c: 3, q: "Tốc độ chu chuyển của tư bản được đo bằng gì?[cite: 6]", o: ["Tổng lượng tư bản sử dụng trong 1 năm", "Thời gian sản xuất cộng thời gian lưu thông của tư bản", "Số vòng tuần hoàn của tư bản trong 1 năm", "Tổng thời gian của một vòng tuần hoàn tư bản"], a: 2 },
+  { c: 3, q: "Vòng tuần hoàn của tư bản là?[cite: 6]", o: ["Vòng đời của một sản phẩm", "Sự trao đổi hàng hóa trên thị trường", "Quá trình luân chuyển tiền tệ trong ngân hàng", "Tư bản tiền tệ, tư bản sản xuất, tư bản hàng hóa"], a: 3 },
+  { c: 3, q: "Tỷ suất lợi nhuận (p') là tỷ lệ tính theo phần trăm giữa?[cite: 8]", o: ["Lợi nhuận và tư bản khả biến", "Lợi nhuận và tổng tư bản ứng trước", "Lợi nhuận và doanh thu", "Lợi nhuận và tư bản bất biến"], a: 1 },
+  { c: 3, q: "Hao mòn hữu hình của tư bản cố định là do?[cite: 8]", o: ["Sự lạc hậu về kỹ thuật", "Quan hệ cung - cầu về tài sản trên thị trường", "Quá trình sử dụng và tác động của tự nhiên", "Thay đổi nhu cầu tiêu dùng"], a: 2 },
+  { c: 3, q: "Thời gian lưu thông là?[cite: 9]", o: ["Thời gian mà tư bản nằm trong quá trình sản xuất", "Thời gian để sản xuất ra hàng hóa", "Thời gian vận chuyển hàng hóa từ nơi sản xuất đến nơi tiêu thụ", "Thời gian mà tư bản chỉ tồn tại dưới hình thái tiền tệ và hàng hóa"], a: 3 },
+  { c: 3, q: "Vai trò chủ yếu của tư bản thương nghiệp trong nền kinh tế thị trường là:[cite: 10]", o: ["Giảm giá cả hàng hóa", "Tăng hiệu quả chu chuyển tư bản", "Làm giảm cầu hàng hóa", "Thúc đẩy tiến bộ khoa học kỹ thuật"], a: 1 },
+  { c: 3, q: "Sự hình thành lợi nhuận bình quân và giá cả sản xuất là kết quả của?[cite: 10]", o: ["Cạnh tranh trong nội bộ ngành", "Quy luật cung cầu", "Độc quyền sản xuất", "Cạnh tranh giữa các ngành"], a: 3 },
+  { c: 3, q: "Tư bản lưu động chuyển giá trị của nó thế nào?[cite: 11]", o: ["Không chuyển vào sản phẩm", "Chuyển từng phần vào giá trị sản phẩm theo mức độ hao mòn", "Chuyển toàn bộ vào sản phẩm trong một chu kỳ sản xuất", "Biến đổi liên tục"], a: 2 },
+  { c: 3, q: "Giá cả sản xuất bằng?[cite: 11]", o: ["Giá bán trên thị trường", "Chi phí nguyên vật liệu", "Giá trị hàng hóa cộng với lợi nhuận bình quân", "Chi phí sản xuất cộng với lợi nhuận bình quân"], a: 3 },
+  { c: 3, q: "Hai điều kiện để sức lao động trở thành hàng hóa:[cite: 12]", o: ["Có kỹ năng và kinh nghiệm", "Người lao động tự do và không sở hữu tư liệu sản xuất", "Có bằng cấp và sức khỏe", "Có giấy phép và hợp đồng"], a: 1 },
+  { c: 3, q: "Ý nào sau đây không đúng?[cite: 12]", o: ["Lượng giá trị hàng hóa = hao phí lao động quá khứ + hao phí lao động mới kết tinh thêm", "Lượng giá trị hàng hóa = c+v+m", "Lượng giá trị hàng hóa = chi phí sản xuất + giá trị thặng dư", "Lượng giá trị hàng hóa = chi phí sản xuất + lợi nhuận"], a: 3 },
+  { c: 3, q: "Tỷ suất giá trị thặng dư (m') cho ta biết điều gì?[cite: 12]", o: ["Tính toán chi phí sản xuất", "Xác định giá bán sản phẩm", "Đo lường trình độ bóc lột sức lao động", "Cho biết tổng lợi nhuận"], a: 2 },
+  { c: 3, q: "Hàng hóa sức lao động có giá trị và giá trị sử dụng đặc biệt vì?[cite: 13]", o: ["Gắn với lao động trí óc", "Là tài sản vô hình", "Có thể tạo ra giá trị mới lớn hơn bản thân nó", "Không có giá cả"], a: 2 },
+  { c: 3, q: "Giá trị thặng dư siêu ngạch là?[cite: 13]", o: ["Giá trị thặng dư thu được nhờ tăng năng suất lao động xã hội", "Giá trị thặng dư thu được nhờ tăng giá bán", "Giá trị thặng dư thu được nhờ kéo dài ngày lao động", "Phần giá trị thặng dư dôi ra ngoài giá trị thặng dư bình quân, do áp dụng kỹ thuật tiên tiến nhất"], a: 3 },
+  { c: 3, q: "Ngày lao động là 8h, m' = 100%, nhà tư bản tăng ngày lao động lên 1h và giá trị sức lao động giảm 25%. Vậy tỷ suất giá trị thặng dư mới là bao nhiêu?[cite: 13]", o: ["200%", "250%", "300%", "150%"], a: 0 },
+  { c: 3, q: "Việc giảm thời gian lao động tất yếu bằng cách tăng năng suất lao động xã hội sẽ làm tăng loại giá trị thặng dư nào?[cite: 13]", o: ["Giá trị thặng dư siêu ngạch", "Giá trị thặng dư tuyệt đối", "Giá trị thặng dư bình quân", "Giá trị thặng dư tương đối"], a: 3 },
+  { c: 3, q: "Giá trị thặng dư được tạo ra từ quá trình nào?[cite: 14]", o: ["Phân phối tài sản", "Sản xuất sử dụng hàng hóa sức lao động", "Thương mại quốc tế", "Lưu thông hàng hóa"], a: 1 },
+  { c: 3, q: "Tái sản xuất giản đơn là gì?[cite: 15]", o: ["Toàn bộ giá trị thặng dư được tích lũy", "Một phần giá trị thặng dư được tiêu dùng, một phần tích lũy", "Tái sản xuất với quy mô không thay đổi, giá trị thặng dư sử dụng hết cho tiêu dùng", "Toàn bộ giá trị thặng dư được tiêu dùng cho cá nhân nhà tư bản"], a: 2 },
+  { c: 3, q: "Nguồn gốc trực tiếp và chủ yếu của tích luỹ tư bản trong chủ nghĩa tư bản là gì?[cite: 15]", o: ["Các khoản vay từ ngân hàng và tổ chức tài chính", "Tài sản kế thừa của các nhà tư bản", "Giá trị thặng dư do công nhân tạo ra", "Của cải tiết kiệm từ tiêu dùng cá nhân"], a: 2 },
+  { c: 3, q: "Bản chất của tích lũy tư bản là gì?[cite: 16]", o: ["Bán sản phẩm với giá cao", "Tái sản xuất giản đơn", "Biến một phần giá trị thặng dư thành tư bản phụ thêm", "Tiêu dùng giá trị thặng dư"], a: 2 },
+  { c: 3, q: "Tái sản xuất mở rộng là gì?[cite: 16]", o: ["Toàn bộ giá trị thặng dư được tiêu dùng", "Quy mô sản xuất giảm dần", "Giá trị thặng dư được biến thành tư bản phụ thêm để mở rộng sản xuất", "Sản xuất chỉ đáp ứng nhu cầu cơ bản"], a: 2 },
+  { c: 3, q: "Khối lượng giá trị thặng dư (M) được tính bằng công thức?[cite: 16]", o: ["M = (c+v) x m'", "M = m' / (c+v)", "M = m' x C", "M = m' x V"], a: 3 },
+  { c: 3, q: "Giá trị thặng dư tương đối thu được từ?[cite: 17]", o: ["Giảm chi phí vận chuyển", "Tăng năng suất lao động xã hội", "Tăng giờ làm việc", "Tăng giá bán"], a: 1 },
+  { c: 3, q: "Công thức chung của tư bản theo C. Mác là?[cite: 17]", o: ["H - H - T", "H - T - H", "T - H - T'", "T - H - T"], a: 2 },
+  { c: 3, q: "Tỷ suất giá trị thặng dư (m') được tính bằng công thức?[cite: 17]", o: ["m' = m/v x 100%", "m' = c/v x 100%", "m' = (c+v)/m x 100%", "m' = m/c x 100%"], a: 0 },
+  { c: 3, q: "Tiền công thực tế là gì?[cite: 18]", o: ["Là số lượng hàng hoá và dịch vụ mua được bằng tiền công danh nghĩa", "Là giá cả của sức lao động", "Là số tiền trong sổ lương + thưởng + thu nhập khác", "Là tổng số tiền nhận được thực tế trong 1 tháng"], a: 0 },
+  { c: 3, q: "Chọn ý đúng trong các nhận xét dưới đây:[cite: 18]", o: ["Tư bản bất biến là một bộ phận của tư bản cố định", "Tư bản lưu động là một bộ phận của tư bản khả biến", "Tư bản khả biến là một bộ phận của tư bản lưu động", "Tư bản bất biến luôn thay đổi về lượng trong quá trình sản xuất"], a: 2 },
+  { c: 3, q: "Tư bản khả biến là phần tư bản dùng để?[cite: 19]", o: ["Mua máy móc", "Đầu tư bất động sản", "Mua sức lao động", "Chỉ cho thuê"], a: 2 },
+  { c: 3, q: "Chọn ý đúng trong các nhận xét dưới đây về các phạm trù tư bản:[cite: 20]", o: ["Phạm trù tư bản bất biến rộng hơn phạm trù tư bản cố định", "Tư bản khả biến không thay đổi về lượng trong quá trình sản xuất", "Phạm trù tư bản khả biến rộng hơn phạm trù tư bản lưu động", "Tư bản bất biến luôn thay đổi về lượng trong quá trình sản xuất"], a: 0 },
+  { c: 3, q: "Nhận xét nào sau đây phản ánh đúng nhất về sản xuất giá trị thặng dư trong chủ nghĩa tư bản ngày nay?[cite: 20]", o: ["Giá trị thặng dư không còn đóng vai trò trung tâm trong sản xuất hiện đại", "Máy móc hiện đại làm giảm vai trò của lao động sống và khiến giá trị thặng dư giảm dần", "Tỷ suất giá trị thặng dư ngày càng tăng lên nhờ áp dụng công nghệ cao", "Giá trị thặng dư chỉ còn tồn tại trong lĩnh vực sản xuất vật chất"], a: 2 },
+  { c: 3, q: "Địa tô chênh lệch I là loại địa tô thu được trên?[cite: 21]", o: ["Đất đai có độ màu mỡ trung bình và xấu", "Đất đai không có điều kiện sản xuất tốt", "Đất đai có vị trí thuận lợi, gần thị trường tiêu thụ", "Đất đai có độ màu mỡ cao và vị trí thuận lợi hơn"], a: 3 },
+  { c: 3, q: "Lợi tức là gì?[cite: 22]", o: ["Lợi nhuận thu được trong cho thuê bất động sản", "Phần giá trị thặng dư mà nhà tư bản đi vay trả cho nhà tư bản cho vay", "Lợi nhuận thu được trong đầu tư sản xuất công nghiệp", "Phần chênh lệch giữa giá mua và giá bán của nhà tư bản thương nghiệp"], a: 1 },
+  { c: 3, q: "Trong tác phẩm “Tư bản” của C. Mác, lý luận nào là cốt lõi?[cite: 22]", o: ["Cung – cầu", "Cạnh tranh", "Giá trị thặng dư", "Giá trị lao động"], a: 2 },
+  { c: 3, q: "Khi hàng hoá bán đúng giá trị thì:[cite: 23]", o: ["p = 0", "p = m", "p > m", "p < m"], a: 1 },
+  { c: 3, q: "Nguyên nhân tồn tại địa tô tuyệt đối là do?[cite: 24]", o: ["Chính sách bảo hộ sản xuất nông nghiệp", "Độc quyền sở hữu ruộng đất", "Đất đai khan hiếm", "Nhu cầu lương thực tăng cao"], a: 1 },
+  { c: 3, q: "Những yếu tố dưới đây, yếu tố nào không thuộc tư bản cố định?[cite: 24]", o: ["Nguyên vật liệu, điện, nước dùng cho sản xuất", "Nhà xưởng", "Thiết bị, máy móc", "Các phương tiện vận tải"], a: 0 },
+  { c: 3, q: "Giá cả ruộng đất là gì?[cite: 26]", o: ["Địa tô thu được trên đất đai có điều kiện sản xuất tốt nhất", "Địa tô thu được trên đất đai có điều kiện sản xuất xấu nhất", "Địa tô thu được trên đất đai có điều kiện sản xuất trung bình", "Địa tô quy về một lần, được xác định trên cơ sở địa tô và lãi suất ngân hàng"], a: 3 },
+  { c: 3, q: "Địa tô độc quyền là loại địa tô thu được đối với?[cite: 26]", o: ["Đất đai có vị trí đặc biệt", "Đất đai do nhà nước quản lý", "Đất đai có tính chất đặc biệt", "Đất đai được cải tạo"], a: 2 },
+  { c: 3, q: "Chi phí thực tế của xã hội để sản xuất ra hàng hoá là gì?[cite: 26]", o: ["Chi phí mua tư liệu sản xuất", "Chi phí do nhà tư bản ứng ra để mua nguyên vật liệu", "Chi phí sử dụng lao động sống và chi phí lao động quá khứ", "Chi phí nhượng quyền thương hiệu"], a: 2 },
+  { c: 3, q: "Nguồn gốc của tư bản cho vay là:[cite: 27]", o: ["Tư bản sử dụng trong lĩnh vực thương mại", "Tư bản sử dụng trong đầu tư tài chính", "Tư bản sử dụng trong lĩnh vực sản xuất", "Tư bản tiền tệ tạm thời nhàn rỗi"], a: 3 },
+  { c: 3, q: "Trong các hình thức tư bản dưới đây, tư bản cho vay không bắt nguồn từ hình thức nào?[cite: 27]", o: ["Tiền gửi tiết kiệm của người lao động", "Tư bản công nghiệp tham gia sản xuất trực tiếp", "Tư bản tạm thời nhàn rỗi của các công ty", "Vốn tích luỹ từ ngân sách nhà nước"], a: 1 },
+  { c: 3, q: "Tỷ suất lợi tức phụ thuộc vào yếu tố nào?[cite: 27]", o: ["Mức lợi nhuận bình quân và quan hệ cung cầu về tư bản cho vay", "Tỷ suất lợi nhuận trung bình trong lĩnh vực thương nghiệp", "Năng suất lao động", "Giá cả thị trường"], a: 0 },
+  { c: 3, q: "Địa tô tư bản chủ nghĩa là gì?[cite: 28]", o: ["Lợi nhuận mà người nông dân thu được", "Giá trị của đất đai", "Phần giá trị thặng dư dôi ra ngoài lợi nhuận bình quân, do nhà tư bản nông nghiệp nộp cho địa chủ", "Thuế mà nhà nước thu từ đất đai"], a: 2 },
+  { c: 3, q: "Dựa vào căn cứ nào để chia tư bản thành tư bản bất biến và tư bản khả biến?[cite: 28]", o: ["Vai trò các bộ phận tư bản trong quá trình sản xuất giá trị thặng dư", "Tốc độ chu chuyển của tư bản", "Phương thức chuyển giá trị các bộ phận tư bản vào giá trị sản phẩm", "Mức độ hao mòn của tư bản cố định"], a: 0 },
+  { c: 3, q: "Địa tô tuyệt đối là loại địa tô thu được trên?[cite: 29]", o: ["Đất có độ màu mỡ và vị trí tốt nhất", "Đất đai thuộc sở hữu nhà nước", "Tất cả mọi loại đất đai", "Đất đai có độ màu mỡ kém nhất"], a: 2 },
+  { c: 3, q: "Ý nào dưới đây là đúng nhất theo lý luận Mác về địa tô?[cite: 30]", o: ["Địa tô xuất hiện nhờ cải cách ruộng đất", "Địa tô chênh lệch hình thành do giá cả thị trường", "Địa tô tuyệt đối gắn liền với độc quyền tư hữu ruộng đất", "Địa tô là sản phẩm của nền kinh tế kế hoạch"], a: 2 },
+  { c: 3, q: "Hình thức phân phối thu nhập nào phản ánh định hướng xã hội chủ nghĩa của nền kinh tế thị trường:[cite: 18]", o: ["Phân phối theo nhu cầu", "Phân phối theo vốn và tài sản", "Phân phối theo lao động và hiệu quả kinh tế, phân phối theo phúc lợi xã hội", "Phân phối lại theo các chính sách của nhà nước"], a: 2 },
+  // ================= CHƯƠNG 4 =================
+  { c: 4, q: "Chủ nghĩa tư bản ngày nay có những đặc điểm mới nào so với thời Lênin?[cite: 1]", o: ["Sản xuất nông nghiệp là chủ yếu", "Vai trò của nhà nước giảm đi", "Không còn độc quyền", "Xuất hiện các công ty xuyên quốc gia"], a: 3 },
+  { c: 4, q: "Xuất khẩu tư bản hiện nay chủ yếu dưới hình thức nào?[cite: 2]", o: ["Viện trợ không hoàn lại", "Đầu tư trực tiếp nước ngoài", "Hỗ trợ kỹ thuật", "Chỉ cho vay"], a: 1 },
+  { c: 4, q: "Cách mạng khoa học và công nghệ hiện đại ảnh hưởng đến chủ nghĩa tư bản như thế nào?[cite: 2]", o: ["Thúc đẩy phát triển lực lượng sản xuất, hình thành nền kinh tế tri thức, thay đổi cơ cấu ngành", "Làm suy thoái nền kinh tế", "Giảm nhu cầu về lao động trí óc", "Gây ra lạm phát"], a: 0 },
+  { c: 4, q: "Nguyên nhân ra đời của độc quyền nhà nước trong chủ nghĩa tư bản là do:[cite: 3]", o: ["Xu thế quốc tế hóa đời sống kinh tế, sự gia tăng mâu thuẫn xã hội, nhu cầu ổn định kinh tế vĩ mô", "Mong muốn của giai cấp công nhân", "Nhu cầu phát triển độc lập", "Sự phát triển của nông nghiệp"], a: 0 },
+  { c: 4, q: "Sở hữu nhà nước trong độc quyền nhà nước tư bản chủ nghĩa có vai trò gì?[cite: 3]", o: ["Chỉ phục vụ an sinh xã hội", "Tạo cơ sở vật chất kỹ thuật cho độc quyền tư nhân, giải quyết vấn đề cung cấp tư liệu sản xuất lớn", "Loại bỏ sở hữu tư nhân", "Hạn chế cạnh tranh"], a: 1 },
+  { c: 4, q: "Sự can thiệp của nhà nước tư sản vào kinh tế trong nền kinh tế thị trường tư bản chủ nghĩa nhằm mục đích gì?[cite: 4]", o: ["Giảm lợi nhuận của các tập đoàn", "Thực hiện chủ nghĩa xã hội", "Xóa bỏ hoàn toàn độc quyền", "Điều tiết kinh tế vĩ mô, khắc phục khủng hoảng, bảo vệ lợi ích của tư bản độc quyền"], a: 3 },
+  { c: 4, q: "Hạn chế của độc quyền nhà nước trong chủ nghĩa tư bản là?[cite: 4]", o: ["Thúc đẩy tăng trưởng quá nhanh", "Làm sâu sắc thêm mâu thuẫn giữa tư bản độc quyền và toàn xã hội", "Giảm thất nghiệp", "Làm giảm lợi nhuận của các tập đoàn"], a: 1 },
+  { c: 4, q: "Độc quyền nhà nước trong chủ nghĩa tư bản là sự kết hợp giữa?[cite: 5]", o: ["Nhà nước và các công ty tư nhân nhỏ lẻ", "Sức mạnh của các tổ chức độc quyền tư nhân với sức mạnh của nhà nước tư sản", "Kinh tế thị trường và kinh tế kế hoạch", "Tư bản trong nước và tư bản nước ngoài"], a: 1 },
+  { c: 4, q: "Sự điều tiết của nhà nước tư sản thể hiện qua các chính sách nào?[cite: 6]", o: ["Chỉ chính sách tiền tệ", "Chỉ chính sách xã hội", "Chỉ chính sách giáo dục", "Chính sách tài khóa, tiền tệ, giá cả, thu nhập, đầu tư, xuất nhập khẩu"], a: 3 },
+  { c: 4, q: "Các hình thức chủ yếu của độc quyền nhà nước trong chủ nghĩa tư bản là?[cite: 7]", o: ["Chỉ có sở hữu nhà nước", "Chỉ có tư hữu hóa", "Sở hữu nhà nước, sự điều tiết của nhà nước, kết hợp độc quyền nhà nước và độc quyền tư nhân", "Chỉ có kế hoạch hóa tập trung"], a: 2 },
+  { c: 4, q: "Kết hợp độc quyền nhà nước tư sản với độc quyền tư nhân biểu hiện ở?[cite: 7]", o: ["Chỉ trong các công ty quốc phòng", "Chỉ khi có khủng hoảng kinh tế", "Các liên minh độc quyền nhà nước - tư nhân, sự tham gia của đại diện độc quyền vào bộ máy nhà nước", "Chỉ trong lĩnh vực dịch vụ công"], a: 2 },
+  { c: 4, q: "Các công ty xuyên quốc gia (TNCs) có vai trò gì trong chủ nghĩa tư bản hiện đại?[cite: 7, 8]", o: ["Hạn chế cạnh tranh", "Chỉ hoạt động trong nước", "Đóng vai trò ngày càng quan trọng trong sản xuất, thương mại, đầu tư toàn cầu, thúc đẩy quốc tế hóa", "Chỉ sản xuất các mặt hàng tiêu dùng"], a: 2 },
+  { c: 4, q: "Ưu điểm của độc quyền nhà nước trong chủ nghĩa tư bản là?[cite: 8]", o: ["Loại bỏ khủng hoảng kinh tế", "Không có cạnh tranh", "Có khả năng ổn định kinh tế vĩ mô, tập trung nguồn lực phát triển các ngành trọng yếu", "Xóa bỏ hoàn toàn phân hóa giàu nghèo"], a: 2 },
+  { c: 4, q: "Nhà nước tư sản đảm nhận đầu tư vào ngành nào?[cite: 11]", o: ["Đầu tư nhỏ, thu hồi vốn nhanh, lợi nhuận cao", "Đầu tư lớn, thu hồi vốn chậm, lợi nhuận thấp", "Đầu tư lớn, thu hồi vốn chậm, lợi nhuận cao", "Đầu tư lớn, thu hồi vốn nhanh, lợi nhuận ít"], a: 1 },
+  { c: 4, q: "Hình thức đầu tiên của tổ chức độc quyền là:[cite: 11]", o: ["Xanh-đi-ca", "Các-ten", "Công-xoóc-xi-om", "Tờ-rớt"], a: 1 },
+  { c: 4, q: "Sự phân chia lãnh thổ giữa các cường quốc tư bản độc quyền nhằm:[cite: 11, 12]", o: ["Để giành giật thị trường, nguồn nguyên liệu, nơi đầu tư", "Để hợp tác kinh tế", "Để bảo vệ môi trường", "Để tránh chiến tranh"], a: 0 },
+  { c: 4, q: "Tờ-rớt là hình thức tổ chức độc quyền có đặc điểm:[cite: 13]", o: ["Tự nguyện", "Không chính thức", "Sáp nhập doanh nghiệp, mất tư cách pháp nhân riêng", "Mềm dẻo"], a: 2 },
+  { c: 4, q: "Giá cả độc quyền là giá cả:[cite: 13]", o: ["Luôn bằng giá trị", "Luôn thấp hơn giá trị", "Luôn cao hơn giá trị", "Được hình thành do độc quyền và thường cao hơn giá trị"], a: 3 },
+  { c: 4, q: "Lợi nhuận độc quyền là lợi nhuận thu được?[cite: 14]", o: ["Do cạnh tranh tự do", "Từ hoạt động xuất khẩu", "Cao hơn lợi nhuận bình quân do vị thế độc quyền", "Chỉ từ sản xuất nông nghiệp"], a: 2 },
+  { c: 4, q: "Độc quyền tư bản chủ nghĩa là:[cite: 14]", o: ["Kinh tế nông nghiệp là chủ yếu", "Giai đoạn tư bản tập trung cao độ, hình thành các tổ chức độc quyền chi phối kinh tế", "Kinh tế nhà nước quản lý toàn phần", "Kinh tế tự do cạnh tranh hoàn toàn"], a: 1 },
+  { c: 4, q: "Độc quyền xuất hiện trong nền kinh tế thị trường tư bản chủ nghĩa vào khoảng:[cite: 16]", o: ["Giữa thế kỷ 20", "Cuối thế kỷ 19 – đầu thế kỷ 20", "Thế kỷ 16", "Đầu thế kỷ 18"], a: 1 },
+  { c: 4, q: "Xuất khẩu tư bản trở thành tất yếu vào cuối thế kỷ XIX đầu thế kỷ XX nhằm mục đích:[cite: 16]", o: ["Giúp các nước nghèo phát triển", "Nâng cao trình độ khoa học", "Tăng cường giao lưu văn hóa", "Giải quyết vấn đề thừa tư bản và tìm kiếm lợi nhuận siêu ngạch"], a: 3 },
+  { c: 4, q: "Hình thức xuất khẩu tư bản chủ yếu hiện nay là gì?[cite: 16]", o: ["Viện trợ phát triển", "Xuất khẩu lao động", "Xuất khẩu hàng hóa", "Đầu tư trực tiếp nước ngoài"], a: 3 },
+  { c: 4, q: "Tư bản tài chính là sự hợp nhất giữa:[cite: 17]", o: ["Tư bản quốc gia và tư bản nước ngoài", "Tư bản cố định và tư bản lưu động", "Tư bản ngân hàng và tư bản công nghiệp", "Tư bản công nghiệp và tư bản thương nghiệp"], a: 2 },
+  { c: 4, q: "Tập đoàn độc quyền Con-sơn là tổ chức:[cite: 18]", o: ["Nhóm các nhà khoa học", "Kết hợp nhiều công ty khác lĩnh vực thành một khối dưới sự chi phối tài chính chung", "Tập thể nhà nước", "Các hợp tác xã liên kết"], a: 1 },
+  { c: 4, q: "Đặc điểm nổi bật nhất của độc quyền tư bản chủ nghĩa là gì?[cite: 18]", o: ["Mở rộng quyền sở hữu công nhân đối với tư liệu sản xuất", "Tự do cạnh tranh giữa các doanh nghiệp vừa và nhỏ", "Sản xuất hàng hóa nhỏ lẻ theo đơn đặt hàng", "Tập trung sản xuất và tư bản ở quy mô lớn dẫn đến hình thành các tổ chức độc quyền"], a: 3 },
+  { c: 4, q: "Trong hình thức độc quyền Các-ten, các doanh nghiệp:[cite: 19]", o: ["Sáp nhập toàn bộ", "Không có ràng buộc", "Liên kết thỏa thuận về giá cả, thị trường nhưng vẫn độc lập", "Cạnh tranh hoàn toàn"], a: 2 },
+  { c: 4, q: "Nguồn gốc chủ yếu của lợi nhuận độc quyền cao trong chủ nghĩa tư bản là gì?[cite: 20]", o: ["Lợi nhuận do đổi mới công nghệ tạo ra trong nội bộ các tập đoàn độc quyền", "Lợi tức do đầu tư tài chính xuyên biên giới", "Chênh lệch tỷ giá và chi phí đầu vào", "Chiếm đoạt giá trị thặng dư từ các doanh nghiệp tư bản vừa và nhỏ nằm ngoài độc quyền"], a: 3 },
+  { c: 4, q: "Nguyên nhân trực tiếp dẫn đến hình thành tổ chức độc quyền là do:[cite: 20]", o: ["Nhu cầu tiêu dùng tăng", "Chính sách hỗ trợ của nhà nước", "Khủng hoảng kinh tế", "Sự phát triển của lực lượng sản xuất và cạnh tranh gay gắt"], a: 3 },
+  { c: 4, q: "Chọn đáp án sai: Chức năng của sở hữu độc quyền nhà nước:[cite: 21]", o: ["Mở rộng sản xuất tư bản chủ nghĩa, bảo đảm địa bàn rộng lớn cho sự phát triển của độc quyền.", "Làm chỗ dựa cho điều tiết kinh tế của nhà nước theo các chương trình nhất định.", "Nhà nước nắm giữ những ngành kinh tế trọng yếu để điều tiết, chi phối nền kinh tế.", "Tạo điều kiện thuận lợi cho việc di chuyển tư bản của các tổ chức độc quyền từ các ngành lợi nhuận thấp sang ngành lợi nhuận cao."], a: 3 },
+  { c: 4, q: "Nguyên nhân chủ yếu dẫn đến hình thành lợi nhuận độc quyền là gì?[cite: 22]", o: ["Cạnh tranh gay gắt giữa các doanh nghiệp vừa và nhỏ", "Chính sách thuế ưu đãi của nhà nước", "Địa vị thống trị thị trường của các tổ chức tư bản độc quyền", "Tăng trưởng năng suất lao động trong khu vực công"], a: 2 },
+  { c: 4, q: "Công nghiệp hóa và tập trung sản xuất dẫn đến?[cite: 22]", o: ["Giảm nhu cầu lao động", "Quy mô sản xuất lớn, cạnh tranh gay gắt, hình thành độc quyền", "Nâng cao chất lượng sản phẩm", "Phân tán sản xuất"], a: 1 },
+  { c: 4, q: "Mục đích của xuất khẩu tư bản là?[cite: 23]", o: ["Bù đắp sự thiếu hụt tư bản ở các nước khác", "Tăng cường hợp tác quốc tế", "Tìm kiếm lợi nhuận độc quyền cao và giải quyết vấn đề thừa tư bản", "Giúp đỡ các nước kém phát triển"], a: 2 },
+  { c: 4, q: "Trong giai đoạn độc quyền, nhà nước tư sản có vai trò?[cite: 24]", o: ["Phục vụ lợi ích của giai cấp tư sản độc quyền", "Trung lập", "Chỉ bảo vệ người lao động", "Không can thiệp vào kinh tế"], a: 0 },
+  { c: 4, q: "Độc quyền nhà nước trong chủ nghĩa tư bản ra đời là sự kết hợp?[cite: 24]", o: ["Lợi ích của nhà nước và nhân dân", "Các quy luật khách quan và ý chí chủ quan", "Lợi ích của công nhân và nhà tư bản", "Lợi ích của toàn xã hội"], a: 1 },
+  { c: 4, q: "Lợi nhuận độc quyền cao là do?[cite: 25]", o: ["Khả năng định giá, chi phối thị trường của các tổ chức độc quyền", "Nhà nước kiểm soát giá", "Năng suất lao động cao", "Cạnh tranh lành mạnh"], a: 0 },
+  { c: 4, q: "Sự xuất hiện của độc quyền trong nền kinh tế thị trường tư bản chủ nghĩa là một quá trình?[cite: 26]", o: ["Tự giác và có kế hoạch", "Do ý chí chủ quan của nhà nước", "Khách quan, tuân theo quy luật tập trung sản xuất và tư bản", "Tự phát và không có quy luật"], a: 2 },
+  { c: 4, q: "Đặc điểm nổi bật của chủ nghĩa tư bản hiện nay về mặt sở hữu là?[cite: 27]", o: ["Đa dạng hóa sở hữu (công ty cổ phần, sở hữu nhà nước, tư nhân)", "Chỉ có sở hữu nhà nước", "Chỉ có sở hữu tư nhân nhỏ", "Chỉ có sở hữu tập thể"], a: 0 },
+  { c: 4, q: "Hình thức tổ chức độc quyền tờ-rớt khác với các-ten ở chỗ?[cite: 28]", o: ["Tờ-rớt sáp nhập các doanh nghiệp, mất quyền tự chủ sản xuất và kinh doanh", "Tờ-rớt là thỏa thuận không chính thức", "Tờ-rớt chỉ hoạt động trong một ngành duy nhất", "Tờ-rớt chỉ kiểm soát giá cả"], a: 0 },
+  { c: 4, q: "Đâu không phải là đặc điểm kinh tế của độc quyền trong chủ nghĩa tư bản?[cite: 28, 29]", o: ["Tư bản tài chính hình thành", "Sự tập trung sản xuất và các tổ chức độc quyền đóng vai trò quyết định", "Xuất khẩu tư bản", "Cạnh tranh tự do hoàn toàn"], a: 3 },
+  { c: 4, q: "Các-ten là hình thức tổ chức độc quyền mà ở đó có sự thỏa thuận giữa các doanh nghiệp về?[cite: 29]", o: ["Tiền lương công nhân", "Công nghệ sản xuất", "Giá cả, sản lượng, thị trường tiêu thụ", "Sáp nhập toàn bộ"], a: 2 },
+  { c: 4, q: "Sự hình thành tư bản tài chính trong chủ nghĩa tư bản làm cho?[cite: 29]", o: ["Ngân hàng và công nghiệp hoàn toàn độc lập", "Nền kinh tế trở nên phân tán", "Các tập đoàn công nghiệp và ngân hàng gắn bó chặt chẽ, tạo ra quyền lực tài chính", "Các doanh nghiệp nhỏ chiếm ưu thế"], a: 2 },
+  { c: 4, q: "Các ngân hàng trong giai đoạn độc quyền?[cite: 29, 30]", o: ["Không có vai trò quan trọng", "Chỉ thực hiện chức năng thanh toán", "Chỉ cho vay tiêu dùng", "Trở thành những người khổng lồ, chi phối tư bản công nghiệp"], a: 3 },
+  { c: 4, q: "Địa vị độc quyền cho phép các tổ chức độc quyền trong chủ nghĩa tư bản có khả năng?[cite: 30]", o: ["Hỗ trợ doanh nghiệp nhỏ", "Chi phối giá cả, thị trường, thu lợi nhuận độc quyền cao", "Hạn chế cạnh tranh", "Đảm bảo công bằng xã hội"], a: 1 },
+];
+
+let currentList = [];
+let currentIndex = 0;
+
+function shuffle(arr) {
+  for (let i = arr.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [arr[i], arr[j]] = [arr[j], arr[i]];
+  }
+  return arr;
+}
+
+function resetQuiz() {
+  const chap = document.getElementById("chapterFilter").value;
+  const filtered = chap === "all" ? [...questions] : questions.filter(q => q.c == chap);
+  currentList = shuffle(filtered);
+  currentIndex = 0;
+  renderQ();
+}
+
+function renderQ() {
+  if (currentList.length === 0) return;
+  const item = currentList[currentIndex];
+  document.getElementById("counter").innerText = `Câu ${currentIndex + 1} / ${currentList.length}`;
+  document.getElementById("chapTag").innerText = `Chương ${item.c}`;
+  document.getElementById("qText").innerText = item.q;
+  
+  const optDiv = document.getElementById("options");
+  optDiv.innerHTML = "";
+  const labels = ["A", "B", "C", "D"];
+  
+  item.o.forEach((text, idx) => {
+    const btn = document.createElement("button");
+    btn.className = "opt-btn";
+    btn.innerText = `${labels[idx]}. ${text}`;
+    btn.onclick = () => checkAnswer(idx, btn);
+    optDiv.appendChild(btn);
+  });
+}
+
+function checkAnswer(selectedIdx, btn) {
+  const item = currentList[currentIndex];
+  const buttons = document.querySelectorAll(".opt-btn");
+  buttons.forEach((b, idx) => {
+    b.disabled = true;
+    if (idx === item.a) b.classList.add("correct");
+  });
+  if (selectedIdx !== item.a) {
+    btn.classList.add("wrong");
+  }
+}
+
+function nextQ() {
+  if (currentIndex < currentList.length - 1) {
+    currentIndex++;
+    renderQ();
+  }
+}
+
+function prevQ() {
+  if (currentIndex > 0) {
+    currentIndex--;
+    renderQ();
+  }
+}
+
+resetQuiz();
+</script>
+</body>
+</html>
